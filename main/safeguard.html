@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MapSafe | A Complete tool for Geospatial Data Sovereignty</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="description" content="Creative Agency Bootstrap Template">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="author" content="Themefisher">
+  <meta name="generator" content="Themefisher Airspace Template v1.0">
+  <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+  <link rel="stylesheet" href="assets/css/leaflet.css" />
+<!-- Leaflet JS -->
+	<!-- <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script> -->
+	<link rel="stylesheet" href="plugins/bootstrap/bootstrap.min.css">
+	<link rel="stylesheet" href="plugins/Ionicons/css/ionicons.min.css">
+	<link rel="stylesheet" href="plugins/animate-css/animate.css">
+	<link rel="stylesheet" href="plugins/magnific-popup/magnific-popup.css">
+	<link rel="stylesheet" href="plugins/slick/slick.css">
+	<link rel="stylesheet" href="assets/css/theme/style.css">
+	<link rel="stylesheet" href="assets/css/ol.css" /> 
+	<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>	 -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+	<script src="assets/js/jquery.min.js"></script>
+	<script src="assets/js/multistep.js"></script>
+	<script src="assets/js/skel.min.js"></script>
+	<script src="assets/js/turf.min.js"></script>
+	<script src="assets/js/shpwrite.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+	<script src="assets/js/xyz.js"></script>
+    
+	<!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"/> -->
+	<link rel="stylesheet" href="assets/css/MarkerCluster.css" />
+	<link rel="stylesheet" href="assets/css/MarkerCluster.Default.css" />
+	<!-- <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css"/> -->
+    <script src="assets/js/leaflet.js"></script>
+	<!-- <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css"/> -->
+	<!-- <script src="https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js"></script> -->
+	<script src="assets/js/markercluster.js"></script>
+	<script>
+		// (function(){
+		//   const mc = document.createElement('script');
+		//   mc.src = 'assets/js/markercluster.js';
+		//   mc.onload = () => {
+		// 	console.log('MarkerCluster loaded ✅');
+	  
+		// 	// only now is it safe to call L.markerClusterGroup()
+		// 	document.getElementById('displayMap').addEventListener('click', function () {
+		// 	  if (!window.map) return alert('Map not ready');
+		// 	  if (!sensitive.data) return alert('No data loaded');
+	  
+		// 	  // clear old clusters
+		// 	  map.eachLayer(layer => {
+		// 		if (typeof L.MarkerClusterGroup !== 'undefined'
+		// 			&& layer instanceof L.MarkerClusterGroup) {
+		// 		  map.removeLayer(layer);
+		// 		}
+		// 	  });
+	  
+		// 	  const markers = L.markerClusterGroup();
+		// 	  // … your existing feature‑to‑marker code here …
+		// 	  map.addLayer(markers);
+		// 	});
+		//   };
+		//   document.head.appendChild(mc);
+		// })();
+			document.getElementById('displayMap').addEventListener('click', function () {
+				if (!window.map) {
+					alert('Map is not ready');
+					return;
+				}
+				if (!sensitive.data) {
+					alert('No data loaded');
+					return;
+				}
+
+				const features = Array.isArray(sensitive.data) ? sensitive.data :
+								(sensitive.data.features || []);
+
+				if (!features.length) {
+					alert("No features found.");
+					return;
+				}
+
+				const markers = L.markerClusterGroup();
+				let firstLatLng = null;
+
+				features.forEach(f => {
+					if (f.geometry && f.geometry.type === "Point") {
+						const [lon, lat] = f.geometry.coordinates;
+						if (lat != null && lon != null) {
+							const marker = L.marker([lat, lon]).bindPopup(JSON.stringify(f.properties));
+							markers.addLayer(marker);
+							if (!firstLatLng) firstLatLng = [lat, lon];
+						}
+					}
+				});
+
+				map.eachLayer(layer => {
+					if (typeof L.MarkerClusterGroup !== 'undefined' && layer instanceof L.MarkerClusterGroup) {
+						map.removeLayer(layer);
+					}
+				});
+
+				map.addLayer(markers);
+				if (firstLatLng) {
+					map.setView(firstLatLng, 10);
+				}
+				document.getElementById('firstnextaction-button').disabled = false;
+			});
+	</script>
+	<script src="assets/js/shp.min.js"></script>
+	<script src="assets/js/jszip.min.js"></script>
+	<script src="assets/js/FileSaver.js"></script>
+	<script src="assets/js/xyz.js"></script>
+	<script src="assets/js/proj4.js"></script>
+	<script src="assets/js/jquery.gifplayer.js"></script>
+	<script src="assets/js/dstool.js"></script>		
+	<script src="assets/js/passphrase.js"></script>
+	<script src="assets/js/validation.js"></script>				
+	<link rel="stylesheet" href="assets/css/info.css" /> 
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.5.2/ethers.umd.min.js" integrity="sha512-PtOcu3WZTldHT+VjAJdWV5ss+iGebEgc1h5olJuxUNPvKuC0VOZsk1UhNgQYi5oIyrNHhdIOw8WQMdZwBv1MyQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+	<script src="assets/js/geojson2h3.js"></script>
+	<script src="https://unpkg.com/h3-js"></script>
+	<script src="https://unpkg.com/h3-js@3.7.2/dist/h3-js.umd.js"></script>
+	<script src="assets/js/web3.min.js"></script>
+	<link href="https://fonts.googleapis.com/css?family=Poppins:400,600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="assets/css/multi-step/multistepstyle.css">	
+	<link rel="stylesheet" href="assets/css/vc-toggle-switch.css">	
+	<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@1.13.0-rc.4/dist/mapbox-gl.css" /> 
+	<link rel="stylesheet" href="assets/css/binningMap.css" />
+	<script src="https://unpkg.com/d3-fetch@2.0.0"></script>
+	<script src="https://unpkg.com/maplibre-gl@1.13.0-rc.4"></script>
+	<script src="https://unpkg.com/h3-js@3.7.0"></script>
+	<script src="assets/js/buttonstrip.js"></script>
+	<link rel="stylesheet" type="text/css" href="assets/css/theme/mainNewToggleButton.css">
+    <script type="text/javascript">
+//     window.addEventListener('load', function () 
+//     {
+// 		var y = document.getElementById("mapContainer");
+// 	    y.style.display = "none";
+// 		if (document.querySelector('input[name="vol_safeguard"]')) {
+// 			document.querySelectorAll('input[name="vol_safeguard"]').forEach((elem) => {
+// 				elem.addEventListener("change", function(event) {
+// 					var item = event.target.value;
+// 					levels_to_safeguard = item;
+// 					console.log('safeguard level: ' + item);
+// 				});
+// 			});
+// 		}	
+// 		var bs1 = new ButtonStrip({
+// 			id: 'buttonStrip1'
+// 		});
+// 		bs1.addButton('Masking', true, 'click', function(){
+// 			console.log('Masking Option Chosen!');
+// 			$("#mapContainer").fadeOut("slow");		//Hide Map			
+// 			$("#Binning").fadeOut("slow");
+// 			$("#map").fadeIn("slow");				//Show Map halo masking
+// 			$("#Masking").fadeIn("slow");
+// 			maskingFlag = true;							
+// 			map.invalidateSize();   	//changed this	
+// 			document.getElementById("thirdnextaction-button").disabled = true;	
+// 		});
+// //bin
+// 		bs1.addButton('Binning', false, 'click', function(){
+// 			console.log('Binning Option Chosen');
+// 			$("#Masking").fadeOut("slow");      	
+// 			$("#map").fadeOut("slow");		    			
+// 			$("#mapContainer").fadeIn("slow");					
+// 			$("#Binning").fadeIn("slow");       
+// 			maskingFlag = false;							
+// 		});
+// 		bs1.append('#ToggleContent');
+		
+		window.addEventListener('load', function () {
+			var y = document.getElementById("mapContainer");
+			if (document.querySelector('input[name="vol_safeguard"]')) {
+				document.querySelectorAll('input[name="vol_safeguard"]').forEach((elem) => {
+					elem.addEventListener("change", function (event) {
+						var item = event.target.value;
+						levels_to_safeguard = item;
+						console.log('safeguard level: ' + item);
+					});
+				});
+			}
+
+			var bs1 = new ButtonStrip({
+				id: 'buttonStrip1'
+			});
+
+			bs1.addButton('Masking', true, 'click', function () {
+				console.log('Masking Option Chosen!');
+				$("#mapContainer").fadeOut("slow");     // Hide Map
+				$("#Binning").fadeOut("slow");
+				$("#map").fadeIn("slow", function () {
+					map.invalidateSize();               // Correct for Leaflet
+				});
+				$("#Masking").fadeIn("slow");
+				maskingFlag = true;
+				document.getElementById("thirdnextaction-button").disabled = true;
+			});
+
+			bs1.addButton('Binning', false, 'click', function () {
+				console.log('Binning Option Chosen');
+				$("#Masking").fadeOut("slow");
+				$("#map").fadeOut("slow");
+				$("#mapContainer").fadeIn("slow");
+				$("#Binning").fadeIn("slow");
+				maskingFlag = false;
+			});
+
+			bs1.append('#ToggleContent');
+		});
+		$(document).ready(function() {
+          $('.vc-switch-input').on('change', function() {
+            var isChecked = $(this).is(':checked');
+            var selectedData;
+            var $switchLabel = $('.vc-switch-label');
+            
+            if(isChecked) {
+                calculate_sp_measure = true; 			console.log('Privacy calculation set to true');	
+            } else {
+				calculate_sp_measure = false;           console.log('Privacy calculation set to false');	
+            }					  
+        	});
+		});
+		
+		initialiseArray();				
+		window.addEventListener("DOMContentLoaded", function () {
+			const copyBut     = document.getElementById("copyBut");
+			if (copyBut) copyBut.addEventListener("click", copypw);
+
+			const copyHashBut = document.getElementById("copyHashBut");
+			if (copyHashBut) copyHashBut.addEventListener("click", copyHash);
+		});
+
+		function loadInfo() {
+			console.log("loadInfo() called – no implementation yet.");
+		}
+		loadInfo();
+		window.jsPDF = window.jspdf.jsPDF; 
+		if (typeof web3 !== 'undefined') {
+	console.log('Web3 Detected! ' + web3.currentProvider.constructor.name);
+	window.web3 = new Web3(web3.currentProvider);
+
+	web3.eth.getAccounts().then(function(accounts) {
+		if (accounts.length === 0) {
+			alert("⚠️ No accounts found in your Web3 wallet. Please unlock MetaMask.");
+		} else {
+			web3.eth.defaultAccount = accounts[0];
+			console.log("Using account:", accounts[0]);
+		}
+	});
+} else {
+	console.log('No Web3 Detected... using HTTP Provider');
+	alert("The notarisation feature at the end will need MetaMask installed and unlocked.");
+}
+	// })	
+	</script>
+	<script type="module" src="assets/js/H3binning.js">	
+	</script> 
+	<script>
+		var _paq = window._paq = window._paq || [];
+		_paq.push(['trackPageView']);
+		_paq.push(['enableLinkTracking']);
+		(function() {
+		var u="//mapsafe.xyz/admin/matomo/";
+		_paq.push(['setTrackerUrl', u+'matomo.php']);
+		_paq.push(['setSiteId', '1']);
+		var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+		g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
+		})();
+	</script>
+	<script>
+		var sensitive={};
+		var masked={};
+	</script>
+	<!-- <script>
+		let originalPoints = [];
+		let maskedLayer = null;
+		
+		document.getElementById('maskingButton').addEventListener('click', function () {
+			this.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Obfuscating...';
+			this.disabled = true;
+			applyMasking();
+		});
+		
+		function applyMasking() {
+			const btn = document.getElementById('maskingButton');
+		
+			try {
+				const minDist = parseInt(document.getElementById('minDistance').value);
+				const maxDist = parseInt(document.getElementById('maxDistance').value);
+		
+				if (isNaN(minDist) || isNaN(maxDist) || minDist > maxDist) {
+					alert("Invalid distance range.");
+					return;
+				}
+		
+				if (!originalPoints || originalPoints.length === 0) {
+					alert("No point features loaded.");
+					return;
+				}
+		
+				const maskedPoints = originalPoints.map(feature => {
+					const pt = turf.point(feature.geometry.coordinates);
+					const angle = Math.random() * 360;
+					const dist = minDist + Math.random() * (maxDist - minDist);
+					return turf.destination(pt, dist / 1000, angle); // distance in km
+				});
+		
+				if (maskedLayer) map.removeLayer(maskedLayer);
+				maskedLayer = L.geoJSON(turf.featureCollection(maskedPoints)).addTo(map);
+		
+			} catch (e) {
+				alert("Masking failed: " + e.message);
+			} finally {
+				btn.innerHTML = 'Obfuscate';
+				btn.disabled = false;
+			}
+		}
+		</script>
+	 -->
+</head>
+<body id="body" class="is-preload">
+<header class="navigation">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-12">
+				<nav class="navbar navbar-expand-lg p-0">
+					<a class="navbar-brand" href="index.html">
+						<img src="images/logo_name.png" style="width:195px;height:50px;" alt="Logo">
+					</a>
+
+					<button class="navbar-toggler collapsed" type="button" data-toggle="collapse" data-target="#navbarsExample09" aria-controls="navbarsExample09" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="ion-android-menu"></span>
+					</button>
+
+					<div class="collapse navbar-collapse ml-auto" id="navbarsExample09">
+						<ul class="navbar-nav ml-auto">
+							<li class="nav-item @@home">
+								<a class="nav-link" href="index.html">Home</a>
+							</li>
+							<li class="nav-item dropdown @@portfolio">
+								<a class="nav-link dropdown-toggle" href="#" id="dropdown03" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Guides <span class="ion-ios-arrow-down"></span></a>
+								<ul class="dropdown-menu" aria-labelledby="dropdown03">
+									<li><a class="dropdown-item @@portfolioFilter" href="safeguarding-guide.html">Safeguarding Guide</a></li>
+									<li><a class="dropdown-item @@portfolioSingle" href="verification-guide.html">Verification Guide</a></li>
+								</ul>
+							</li>
+							<li class="nav-item @@service"><a class="nav-link" href="safeguard.html">Safeguard</a></li>
+							<li class="nav-item @@service"><a class="nav-link" href="verification.html">Verification</a></li>							
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</div>
+	</div>
+</header>
+<section class="page-title bg-2">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="block">
+          <h1>Safeguard</h1>
+          <p>MapSafe combines geomasking, encryption, and notarisation to completely safeguard geospatial datasets.</p>
+		  
+        </div>
+      </div>
+    </div>
+  </div>
+</section> 
+<style>
+	.multi_step_form #msform #progressbar li {
+		list-style-type: none; color: #99a2a8;	font-size: 9px;    width: calc(100%/4);  /* change to allow only 3 tabs */
+		float: left; position: relative;	font: 500 13px/1 "Roboto", sans-serif;
+	}
+	.button .buttondss .buttondss4 .buttondss6 {  width: 50%; height: 50%; }
+	input[type=radio]#fine   {	accent-color: #007bff;	}  		input[type=radio]#medium {	accent-color: #007bff;	}        	input[type=radio]#coarse {	accent-color: #007bff;	}
+	.tabcontent2 {	font-size: 15px;    font-family: "Roboto", sans-serif;		line-height: 1.7;	}
+	#map {
+	width: 100%;
+	height: 500px;
+	display: block;
+	}
+	
+</style>
+<!-- <script>
+    const markerClusterScript = document.createElement('script');
+markerClusterScript.src = 'assets/js/markercluster.js';
+markerClusterScript.onload = () => {
+  // now MarkerClusterGroup exists—attach your handler here
+  document.getElementById('displayMap').addEventListener('click', displayMapHandler);
+};
+document.body.appendChild(markerClusterScript);
+    // markerClusterScript.onload = function() {
+    //     const map = L.map('map').setView([51.505, -0.09], 13);
+
+    //     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    //         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    //     }).addTo(map);
+
+    //     const markers = L.markerClusterGroup();
+
+    //     for (let i = 0; i < 100; i++) {
+    //         const lat = 51.505 + (Math.random() - 0.5) * 0.1;
+    //         const lng = -0.09 + (Math.random() - 0.5) * 0.1;
+    //         const marker = L.marker([lat, lng]);
+    //         markers.addLayer(marker);
+    //     }
+
+    //     map.addLayer(markers);
+    // };
+</script> -->
+<section class="service-about section">
+	<div class="container">
+		<div> 
+			<div> 
+					<div class="inner">	
+					<div id="output"></div>									
+						<section class="multi_step_form">  
+							<div id="msform"> 
+								<ul id="progressbar">
+									<li class="active">Load and Display</li>									
+									<li>Obfuscation</li>  
+									<li>Encryption</li>	  
+									<li>Notarisation</li> 									  
+								</ul>			
+								<div id="map" style="height: 500px; margin-top: 20px;"></div>					
+								<fieldset>
+									<div>
+										<style>	.tabcontent1 {	line-height: 1.7;} 	</style>
+											<span>Load the geospatial data you want to safeguard: </span><span class="icon2 fa-info-circle tooltip2"><span class="tooltiptext">Load your sensitive geospatial data here as a zipped shapefile. For more info on how to load data, including an instructional video, check out the <a  href="safeguarding-guide.html">safeguarding guide</a>. </span></span><br>
+											
+											<div class="tabcontent1"> 
+												Or <a style="color: #0000FF;" href="javascript:void(0);" onclick="loadSampleShapeFile();">use</a> a sample dataset. <span class="icon2 fa-info-circle tooltip2">  <span class="tooltiptext"> A fictional dataset that contains synthetically derived coordinates of potential Oil and Gas drill sites in North Coromandel, Aotearoa New Zealand.</a> </span></span> <span class="dataset_loaded_msg" style="color:green;font-weight:bold"></span>  <br> 
+											</div>
+											<br>										
+												<p><input type="file" id="sensitiveInput"  onchange="return fileValidation(1)" style="padding-top:10px;">  											
+									</div>
+																
+									<div id="Displaying">																					
+											<button style="margin: 0.5rem 0 .5rem 0; width: 30%; " id="displayMap"  class="buttondss buttondss6" disabled>Display Map</button> 																					
+									</div>
+									<script>
+										// Function to trigger once the file is uploaded //change
+										document.getElementById('sensitiveInput').addEventListener('change', function(evt) {
+										const file = evt.target.files[0];
+										const reader = new FileReader();
+										reader.onload = e => {
+											shp(e.target.result).then(geojson => {
+											sensitive.data = geojson;
+											console.log("Loaded GeoJSON:", geojson);
+											document.getElementById('displayMap').disabled = false;
+											});
+										};
+										reader.readAsArrayBuffer(file);
+										});
+									
+												// Enable the Display Map button
+										// 		document.getElementById('displayMap').disabled = false;
+										// 	}
+										// });
+									</script>	
+																	
+									
+									<button type="button" id="firstnextaction-button" class="next action-button" disabled>Continue</button>
+									<!-- <div id="map" style="height: 500px; margin-top: 20px;"></div>   -->
+								</fieldset>  
+								<fieldset>
+									<style>
+										.button {
+											background-color: #008cba; 
+											border: none; color: white; padding: 15px 32px; text-align: center; text-decoration: none; display: inline-block; font-size: 16px; margin: 4px 2px; cursor: pointer;
+										}
+										.button:disabled {	opacity: 0.5;	}
+										.hide {				display: none;	}
+									</style>
+									
+									<div id= "MaskingOptions">
+										<div id="ToggleContent"></div>										
+										
+										<div id="Masking"> 
+											<div> 
+												<span><strong>Masking</strong>: set the minimum and maximum distance in meters to move points: </span> <span class="icon2 fa-info-circle tooltip2"><span class="tooltiptext">Masking distances must be chosen carefully. For guidance on selecting a distance, check out the <a style="color: #a00808;" href="https://mapsafe.xyz/safeguarding-guide.html#maskingguide" target="_blank">masking guide</a></span></span>
+												<br> 
+												<div class="slideContainer">
+													<input type="range" min="10" max="500" step="5" value="30" class="slider2" id="minDistInput">
+													<span>Min: </span><span id="minDistValue">30</span> <span>m</span>
+													<input type="range" min="100" max="5000" step="5" value="300" class="slider2" id="maxDistInput">
+													<span>Max: </span><span id="maxDistValue">300</span> <span>m</span>  
+													<br>
+												</div>
+											</div>																					
+											<div class="tabcontent3">												 
+												<div class="vc-toggle-container" style="margin-bottom: 15px;">
+													<span>Calculate Privacy Rating:</span>
+													<label class="vc-switch">
+															<input type="checkbox" class="vc-switch-input" />
+															<span class="vc-switch-label" data-on="Yes" data-off="No"></span>
+															<span class="vc-handle"></span>
+													</label>
+													<span class="icon2 fa-info-circle tooltip2" style="margin-right: 15px;">
+													<span class="tooltiptext"> This represents the percentage of masked points that are closer to any sensitive point other than their original/parent/unmasked point. Spruill's Measure is described <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/%28SICI%291097-0258%2819990315%2918%3A5%3C497%3A%3AAID-SIM45%3E3.0.CO%3B2-%23" style="color: #a00808;" target="_blank">here</a>. </span>
+													</span>
+													<span class="pr" style="color: black; font-weight: bold;"></span>
+												</div>
+												<button id="mask" class="buttondss buttondss6"> <i class="loading-icon fa fa-spinner fa-spin hide"></i> <span class="btn-txt">Calculate Mask! </span> </button>
+											</div>											
+											<button style="margin: 0.5rem 0 .5rem 0; width: 23%;" id="downloadMasked" class="buttondss buttondss4" disabled>Download Masked Data</button>
+        									<button style="margin: 0.5rem 0 .5rem 0; width: 23%;" id="clear" class="buttondss buttondss4" disabled>Clear All</button>
+											<!-- <div id="map" style="height: 500px; margin-top: 20px;"></div> -->
+										</div>
+										
+										<div id="Binning" style="display: none;">
+											<div>
+												<span><strong>Binning</strong>: set the resolution for H3 binning, so the given point will be aggregated </span> <span class="icon2 fa-info-circle tooltip2"><span class="tooltiptext">Binning parameters must be chosen carefully. For guidance on selecting these, check out the <a style="color: #a00808;" href="https://mapsafe.xyz/safeguarding-guide.html#binningguide" target="_blank">binning guide</a></span></span>
+												<br>
+												<div id="controlContainer"> 
+													<span> <label for="hexResolution">Resolution</label> <input id="hexResValueInput" type="range" min="6" max="10" step="1" value="7" /> <span id="hexResValue">7</span> </span> 
+													<span> <label for="buffRadius">Buffer Radius (Km)</label> 	<input id="bufferRadiusInput" type="range" min="0" max="1" step="0.2" value="0" />  <span id="bufferRadiusValue">0</span> </span>
+												</div>
+											</div>											
+											<button style="margin: 0.5rem 0 .5rem 0; width: 23%;" id="downloadBinned"  class="buttondss buttondss4" >Download Binned Data</button>
+											<button style="margin: 0.5rem 0 .5rem 0; width: 23%;" id="clear" class="buttondss buttondss4" disabled>Clear All</button>
+										</div>
+									</div>
+									
+									<button type="button" class="action-button previous previous_button">Back</button>
+									<button type="button" id="thirdnextaction-button" class="next action-button" disabled>Continue</button> 
+									<!-- <div id="map" style="height: 500px; margin-top: 20px;"></div> -->
+								</fieldset>									
+								<fieldset>
+										<div id="encryptionOption" class="tabcontent1">											
+											<span>											       
+											       <button style="margin: 0.5rem 0 .5rem 0; width: 35%;" id="genBut" onclick="populateform(15)" class="buttondss buttondss4">Generate passphrase for encryption</button>  <!--  <span class="icon2 fa-info-circle tooltip2"><span class="tooltiptext">Select a passphrase to encrypt the masked data. Store this passphrase safely. For guidance on passphrases, check out the <a style="color: #a00808;" href="#maskingguide">masking guide</a></span></span> -->	<button id=copyBut>📋</button>	 											
+											</span>
+											<span class="warning-text" style="color:red;font-weight:bold"></span>
+											<br>  
+											<code><output id=passphraseOutput>████████████████████████████</output></code>
+
+											<span>
+												<div id="ChooseVolumeToSafeguard" class="tabcontent2">
+													Levels to include:&nbsp;
+													<input type="radio" id="fine"         	name="vol_safeguard" value="1" value="Red" required> 	<label for="fine">Fine&nbsp;&nbsp;</label>	
+													<input type="radio" id="medium" 		name="vol_safeguard" value="2" value="Yellow" >	 		<label for="medium">Add medium&nbsp;&nbsp;</label>
+													<input type="radio" id="coarse" 		name="vol_safeguard" value="3" value="Green"  >   		<label for="coarse">All Three&nbsp;&nbsp;</label>
+													<span class="msg" style="color:red;font-weight:bold"></span> <span class="icon2 fa-info-circle tooltip2"><span class="tooltiptext">Choosing fine level includes only the original dataset, medium additionally includes a masked layer, while three levels additionally includes a heavily-masked dataset. Check out the <a style="color: #a00808;" href="https://mapsafe.xyz/safeguarding-guide.html#encryption" target="_blank">encryption guide</a></span></span> &nbsp;&nbsp; 										
+												</div>												
+											</span>
+
+											<div id="dwnEncrypted"> 												
+												<button style="margin: 0.5rem 0 .5rem 0; width: 30%;" id="downloadEncrypted" class="buttondss buttondss6">  <i class="loading-icon fa fa-spinner fa-spin hide"></i> <span class="btn-txt-enc">Encrypt and Download Dataset</span>   </button>
+											</div>
+											
+										</div> 
+									<button type="button" class="action-button previous previous_button">Back</button>
+									<button type="button" id="fourthnextaction-button" class="next action-button" disabled>Continue</button>
+									<!-- <div id="map" style="height: 500px; margin-top: 20px;"></div>  -->
+								</fieldset>	
+								<fieldset>										
+									<p>The encrypted volume's file name and hash value uniquely identifies it. Storing these on the blockchain <br>
+										enables anyone to prove its authenticity.	<span class="icon2 fa-info-circle tooltip2"> <span class="tooltiptext">This hash value will verify the originality of this encrypted volume through the verification module. For guidance on notarisation, check out the <a style="color: #a00808;" href="https://mapsafe.xyz/safeguarding-guide.html#notarisation" target="_blank" >notarisation guide</a></span></span>																				
+									</p>
+									<code><output id=hashOutput>████████████████████████████</output></code><button id=copyHashBut> 📋 </button></span>								
+								
+									<div>										
+										<button style="margin: 0.5rem 0 .5rem 0; width: 30%;" id="mintButton" class="buttondss buttondss6"> <i class="loading-icon fa fa-spinner fa-spin hide"></i> <span class="btn-txt-nota">Notarise on Blockchain</span> </button>     
+									</div> 
+																		
+									<div>
+										<p id="TransAddress"></a>
+									</div>			
+									<br>
+
+									<button type="button" class="action-button previous previous_button">Back</button>
+									<button type="button" a href="https://mapsafe.xyz/" id="finish-button" class="action-button" disabled>Finish</button>
+								</fieldset>										 									
+							</div>
+						</section>							
+						<!-- Donut Masking -->
+						<article id="dm">
+
+							<div style="display: none;" id="infoDiv">
+
+								<div class="slideContainer">
+									<input type="range" min="50" max="10000" step="50" value="500" class="slider" id="bandwidth">
+									<span>Maximum Cluster Distance: <span id="sliderValue"></span> meters</span> <span class="icon fa-info-circle tooltip"><span class="tooltiptext">This value adjusts the distance used by the DBSCAN algorithm to detect clusters. DBSCAN is both complicated and <i>very</i> sensitive to this distance value, so don't use this to try and detect real, meaningful clusters in your data. Instead, play around with the value, see how it affects cluster detection until you find a value that you think looks reasonable, and use it for <i>exploring</i> how masking changes the distribution of your data and some of the <i>potential</i> clusters within it.</span></span>
+								</div>
+								<br>
+								<strong id="clusterReport">Number of Clusters Detected</strong> <span class="icon fa-info-circle tooltip"><span class="tooltiptext">Points that form clusters are represented in bold on the map. Ideally the number and location of clusters before and after masking are similar.</span></span><br>
+								<span id="beforeMasking">Before Masking: </span><br>
+								<span id="afterMasking">After Masking: </span><br>
+								<span id="addLoss">Clusters Lost or Added: </span><br>
+								<br>
+							</div>
+							<br>
+							<br>
+						</article>	
+
+						<script>
+							var bandwidth = document.getElementById("bandwidth");
+							var output = document.getElementById("sliderValue");
+							var minDistInput = document.getElementById("minDistInput");				
+							var minDistValue = document.getElementById("minDistValue");		
+							var maxDistInput = document.getElementById("maxDistInput");			
+							var maxDistValue = document.getElementById("maxDistValue");		
+							clustersEnabled 	 = false;
+							output.innerHTML 	 = bandwidth.value;
+							bandwidth.oninput 	 = function() { output.innerHTML = this.value;		}
+							minDistInput.oninput = function() {	minDistValue.innerHTML = this.value;	}
+							maxDistInput.oninput = function() {	maxDistValue.innerHTML = this.value;	}
+							var hexValueInput 	  	= document.getElementById("hexResValueInput");
+							var bufferRadiusInput 	= document.getElementById("bufferRadiusInput");
+							var hexValue 	  		= document.getElementById("hexResValue");
+							var bufferRadiusValue 	= document.getElementById("bufferRadiusValue");
+							hexValueInput.oninput 	= function() {		hexValue.innerHTML = this.value;	}
+							bufferRadiusInput.oninput = function() {	bufferRadiusValue.innerHTML = this.value;	}
+							$("#enableInfoLoss").click(function(){
+								clustersEnabled = true;			$("#infoDiv").show();		$(".slideContainer").show();
+							});
+							// var map = new ol.Map({
+							// 	target: 'map',
+							// 	layers: [
+							// 		new ol.layer.Tile({
+							// 			source: new ol.source.XYZ({
+							// 				url:'https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png',
+							// 			})
+							// 		})
+							// 	],
+							// 	view: new ol.View({
+							// 		center: ol.proj.fromLonLat([-100, 45]), zoom: 3, maxZoom: 13
+							// 	})
+							// });
+							// var map = L.map('map').setView([45, -100], 3); // Initial center and zoom level
+							// L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+							// 	attribution: ''
+							// }).addTo(map);
+							$("#downloadMasked").on("click", function () {
+								var options = {
+									folder: 'MaskedData',
+									types: {
+										point: 'MaskedPoints',
+									}
+								}
+								console.log("Downloading Masked Data");
+								//Chrome blocks, function only works in Mozilla
+								var result = saveShapeFile(masked.reprojected,"masked");
+								var downloadGeoJSON = false;
+								if(downloadGeoJSON)	{      
+									console.log("Downloading GeoJSON");									
+									delete masked.data.layer;				 
+									saveJson(masked.data, "masked.geojson"); 			
+								}
+							});
+							// $("#sensitiveInput").change(function(){
+							// 	loadShapeFile("sensitiveInput", "sensitiveTag", "sensitive")
+							// 	console.log('shapeFile Loaded ')
+							// 	console.log('sensitive.data: ' + sensitive.data)
+							// });
+							$("#sensitiveInput").change(function(evt) {
+							const file = evt.target.files[0];
+							const reader = new FileReader();
+
+							reader.onload = function(e) {
+								shp(e.target.result).then(function(geojson) {
+									sensitive.data = geojson;
+									console.log("Shapefile converted to GeoJSON:", geojson);
+									$("#displayMap").prop("disabled", false);
+									sensitive.data = geojson;
+					            	console.log("Shapefile converted to GeoJSON:", geojson);
+					           		alert("✅ Shapefile loaded and parsed. Click ‘Display Map’ to view your points.");
+					            	$("#displayMap").prop("disabled", false);
+								}).catch(function(err) {
+									console.error("Error parsing shapefile:", err);
+								});
+							};
+
+							reader.readAsArrayBuffer(file);
+						});
+
+							$("#boundaryInput").change(function(){
+								loadShapeFile("boundaryInput", "boundaryTag", "boundary")}
+							);
+							// $("#displayMap").click(function(){
+							// 	console.log('Sensitive.data: ' + sensitive.data);		
+							// 	var startTime = new Date();
+							// 	console.log("Began Map Display: ");
+							// 	document.getElementById("firstnextaction-button").disabled = false;	
+							// 	toMap(sensitive.data, sensitive.style)								
+							// 	console.log("Displaying map");
+							// });
+							// $("#displayMap").click(function(){
+							// console.log("Sensitive.data:", sensitive.data);
+							// var startTime = new Date();
+							// console.log("Began Map Display:");
+						// 	$("#displayMap").click(function(){
+						// 	console.log('Sensitive.data: ' + sensitive.data);
+						// 	var startTime = new Date();
+						// 	console.log("Began Map Display: ");
+							
+						// 	// Enable the next action button
+						// 	document.getElementById("firstnextaction-button").disabled = false;
+
+						// 	// Check if the map is initialized and create it if not
+						// 	if (!map) {
+						// 		// Initialize the map if it's not already initialized
+						// 		map = L.map('map').setView([45, -100], 3); // Set the center and zoom level
+						// 		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+						// 			attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+						// 		}).addTo(map);
+						// 	}
+
+						// 	// Remove previous layers if they exist
+						// 	if (window.sensitiveLayer) {
+						// 		map.removeLayer(window.sensitiveLayer); // Remove previous sensitive data layer if it exists
+						// 	}
+
+						// 	// Add the GeoJSON data (sensitive.data) to the map
+						// 	window.sensitiveLayer = L.geoJSON(sensitive.data, {
+						// 		style: function(feature) {
+						// 			return {
+						// 				color: "red",
+						// 				weight: 2,
+						// 				fillOpacity: 0.5
+						// 			};
+						// 		},
+						// 		pointToLayer: function(feature, latlng) {
+						// 			return L.circleMarker(latlng, {
+						// 				radius: 6,
+						// 				fillColor: "#f03",
+						// 				color: "#000",
+						// 				weight: 1,
+						// 				opacity: 1,
+						// 				fillOpacity: 0.8
+						// 			});
+						// 		},
+						// 		onEachFeature: function (feature, layer) {
+						// 			layer.bindPopup(JSON.stringify(feature.properties)); // Add popup with feature properties
+						// 		}
+						// 	}).addTo(map);
+
+						// 	// Fit the map bounds to the sensitive data layer
+						// 	map.fitBounds(window.sensitiveLayer.getBounds());
+
+						// 	console.log("Displaying map");
+
+						// 	// Log execution time if needed
+						// 	var endTime = new Date();
+						// 	var executionTime = (endTime - startTime) / 1000;
+						// 	console.log("Map Display complete. Execution Time: " + executionTime);
+						// });
+						$("#displayMap").click(function () {
+						if (!window.map) {
+							alert("Map is not ready yet. Please wait.");
+							return;
+						}
+
+						if (!sensitive.data) {
+							alert("No shapefile data loaded. Please upload a valid zipped shapefile.");
+							return;
+						}
+
+						// ✅ Same helper, leave as-is
+						function extractFeatures(data) {
+						if (Array.isArray(data)) return data;
+						if (data.features) return data.features;
+						let feats = [];
+						Object.values(data).forEach(d => {
+							if (d && d.features) feats = feats.concat(d.features);
+						});
+						return feats;
+					}
+
+					const features = extractFeatures(sensitive.data);
+					console.log("Extracted features:", features);
+
+					if (!features.length) {
+						alert("No features found.");
+						return;
+					}
+
+					map.eachLayer(layer => {
+						// only try instanceof if the constructor actually exists
+						if (typeof L.MarkerClusterGroup !== 'undefined' && layer instanceof L.MarkerClusterGroup) {
+							map.removeLayer(layer);
+						}
+					});
+
+					const markers = L.markerClusterGroup();
+					let firstLatLng = null;
+					let validPoints = 0;
+
+					features.forEach((feature, index) => {
+						const geom = feature.geometry;
+						if (!geom || !geom.coordinates) return;
+						const props = feature.properties || {};
+
+						if (geom.type === "Point") {
+							// Strip Z-dimension and ensure valid latitude and longitude
+							let [lon, lat] = geom.coordinates.slice(0, 2);
+							if (isFinite(lat) && isFinite(lon) && lat !== null && lon !== null) {
+								const latlng = L.latLng(lat, lon);
+								const marker = L.marker(latlng).bindPopup(JSON.stringify(props));
+								markers.addLayer(marker);
+								if (!firstLatLng) firstLatLng = latlng;
+								validPoints++;
+							} else {
+								console.log(`Invalid Point coordinates: ${geom.coordinates}`);
+							}
+						}
+
+						else if (geom.type === "MultiPoint") {
+							geom.coordinates.forEach((coord, subIdx) => {
+								if (Array.isArray(coord) && coord.length >= 2) {
+									// Strip Z-dimension and ensure valid latitude and longitude
+									let [lon, lat] = coord.slice(0, 2);
+									if (isFinite(lat) && isFinite(lon) && lat !== null && lon !== null) {
+										const latlng = L.latLng(lat, lon);
+										const marker = L.marker(latlng).bindPopup(JSON.stringify(props));
+										markers.addLayer(marker);
+										if (!firstLatLng) firstLatLng = latlng;
+										validPoints++;
+									} else {
+										console.log(`Invalid MultiPoint coordinates: ${coord}`);
+									}
+								}
+							});
+						}
+					});
+
+					if (validPoints === 0) {
+						alert("No valid points to display.");
+						return;
+					}
+
+					map.addLayer(markers);
+					map.setView(firstLatLng, 13);
+					document.getElementById("firstnextaction-button").disabled = false;
+					alert(`✅ Displayed ${validPoints} valid point(s).`);
+
+					});
+
+
+					// 	$("#displayMap").click(function() {
+					// 	console.log('Sensitive.data: ', sensitive.data);
+					// 	var startTime = new Date();
+					// 	console.log("Began Map Display: ");
+						
+					// 	// Enable the next action button
+					// 	document.getElementById("firstnextaction-button").disabled = false;
+
+					// 	// Check if the map is initialized and create it if not
+					// 	if (!map) {
+					// 		map = L.map('map').setView([45, -100], 3); // Set the center and zoom level
+					// 		L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+					// 			attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+					// 		}).addTo(map);
+					// 	}
+
+					// 	// Remove previous layers if they exist
+					// 	if (window.sensitiveLayer) {
+					// 		map.removeLayer(window.sensitiveLayer); // Remove previous sensitive data layer if it exists
+					// 	}
+
+					// 	// Add marker clustering (optional, if you want to group nearby points)
+					// 	var markers = L.markerClusterGroup();
+
+					// 	// Add the GeoJSON data (sensitive.data) to the map
+					// 	window.sensitiveLayer = L.geoJSON(sensitive.data, {
+					// 		style: function(feature) {
+					// 			return {
+					// 				color: "red",
+					// 				weight: 2,
+					// 				fillOpacity: 0.5
+					// 			};
+					// 		},
+					// 		pointToLayer: function(feature, latlng) {
+					// 			return L.circleMarker(latlng, {
+					// 				radius: 6,
+					// 				fillColor: "#f03",
+					// 				color: "#000",
+					// 				weight: 1,
+					// 				opacity: 1,
+					// 				fillOpacity: 0.8
+					// 			});
+					// 		},
+					// 		onEachFeature: function (feature, layer) {
+					// 			layer.bindPopup(JSON.stringify(feature.properties)); // Add popup with feature properties
+					// 			markers.addLayer(layer); // Add each feature to the markers cluster group
+					// 		}
+					// 	});
+
+					// 	// Add the marker cluster group to the map
+						
+					// 	map.addLayer(markers);
+
+					// 	// Fit the map bounds to the sensitive data layer
+					// 	map.fitBounds(window.sensitiveLayer.getBounds());
+
+					// 	console.log("Displaying map");
+
+					// 	// Log execution time if needed
+					// 	var endTime = new Date();
+					// 	var executionTime = (endTime - startTime) / 1000;
+					// 	console.log("Map Display complete. Execution Time: " + executionTime);
+					// });
+// 					const markers = L.markerClusterGroup();
+// // Center on first feature
+// 					if (features[0] && features[0].geometry && features[0].geometry.coordinates) {
+// 						const firstCoords = features[0].geometry.coordinates;
+// 						map.setView([firstCoords[1], firstCoords[0]], 10);
+// 					}
+
+// 					// Loop through features and add markers
+// 					features.forEach(function (feature) {
+// 						if (feature.geometry && (feature.geometry.type === "Point" || feature.geometry.type === "MultiPoint")) {
+// 							if (feature.geometry.type === "Point") {
+// 								const coords = feature.geometry.coordinates;
+// 								const marker = L.marker([coords[1], coords[0]])
+// 									.bindPopup(feature.properties ? JSON.stringify(feature.properties) : "No properties");
+// 								markers.addLayer(marker);
+// 							} else if (feature.geometry.type === "MultiPoint") {
+// 								feature.geometry.coordinates.forEach(function (pt) {
+// 									const marker = L.marker([pt[1], pt[0]])
+// 										.bindPopup(feature.properties ? JSON.stringify(feature.properties) : "No properties");
+// 									markers.addLayer(marker);
+// 								});
+// 							}
+// 						}
+// 					});
+
+// 					// Clear previous clusters if any and add new
+// 					map.eachLayer(function (layer) {
+// 						if (layer instanceof L.MarkerClusterGroup) {
+// 							map.removeLayer(layer);
+// 						}
+// 					});
+// 					map.addLayer(markers);
+
+// 					console.log("Shapefile data plotted on the map using clustering.");
+// 					alert("Shapefile data plotted on the map.");
+
+
+							// async function masking() {
+							// 	await new Promise(resolve => setTimeout(resolve, 500));
+							// 	var startTime = new Date();
+							// 	console.log("Began Map Masking: ");
+							// 	console.log('sensitive.data: ' + sensitive.data);					
+							// 	xyz.displace("sensitive", "masked"), 								
+							// 			toMap(sensitive.data, sensitive.style),
+							// 			toMap(masked.data, masked.style),
+							// 			toMap(sensitiveClusters.cluster, sensitiveClusters.style),
+							// 			toMap(maskedClusters.cluster, maskedClusters.style)							
+							// 	endTime = new Date();
+							// 	executionTime = ((endTime - startTime) / 1000);
+							// 	console.log("Map Masking complete. Exceution Time: " + executionTime);
+							// 	$(".loading-icon").addClass("hide");
+							// 	$(".button").attr("disabled", false);
+							// 	$(".btn-txt").text("Mask");
+							// }	
+						// 	async function masking() {
+						// 	await new Promise(resolve => setTimeout(resolve, 500));
+						// 	var startTime = new Date();
+						// 	console.log("Began Map Masking:");
+						// 	console.log('sensitive.data: ', sensitive.data);
+						// 	document.addEventListener('DOMContentLoaded', function () {
+						// 	// Ensure that xyz is available when you call displace
+						// 	if (xyz && typeof xyz.displace === 'function') {
+						// 		xyz.displace();
+						// 	} else {
+						// 		console.error("xyz or displace method not defined.");
+						// 	}
+						// });
+
+						// 	// Displace logic (unchanged)
+						// 	xyz.displace("sensitive", "masked");
+
+						// 	// Remove any existing layers
+						// 	if (window.sensitiveLayer) map.removeLayer(window.sensitiveLayer);
+						// 	if (window.maskedLayer) map.removeLayer(window.maskedLayer);
+						// 	if (window.sensitiveClusterLayer) map.removeLayer(window.sensitiveClusterLayer);
+						// 	if (window.maskedClusterLayer) map.removeLayer(window.maskedClusterLayer);
+
+						// 	// Add sensitive layer
+						// 	window.sensitiveLayer = L.geoJSON(sensitive.data, {
+						// 		style: sensitive.style || {
+						// 			color: "blue",
+						// 			weight: 2,
+						// 			fillOpacity: 0.4
+						// 		},
+						// 		pointToLayer: function (feature, latlng) {
+						// 			return L.circleMarker(latlng, {
+						// 				radius: 5,
+						// 				color: "#0077ff",
+						// 				fillOpacity: 0.6
+						// 			});
+						// 		},
+						// 		onEachFeature: function (feature, layer) {
+						// 			layer.bindPopup("Sensitive: " + JSON.stringify(feature.properties));
+						// 		}
+						// 	}).addTo(map);
+
+						// 	// Add masked layer
+						// 	window.maskedLayer = L.geoJSON(masked.data, {
+						// 		style: masked.style || {
+						// 			color: "green",
+						// 			weight: 2,
+						// 			fillOpacity: 0.4
+						// 		},
+						// 		pointToLayer: function (feature, latlng) {
+						// 			return L.circleMarker(latlng, {
+						// 				radius: 5,
+						// 				color: "#00cc44",
+						// 				fillOpacity: 0.6
+						// 			});
+						// 		},
+						// 		onEachFeature: function (feature, layer) {
+						// 			layer.bindPopup("Masked: " + JSON.stringify(feature.properties));
+						// 		}
+						// 	}).addTo(map);
+
+						// 	// Add sensitive clusters
+						// 	window.sensitiveClusterLayer = L.geoJSON(sensitiveClusters.cluster, {
+						// 		style: sensitiveClusters.style || {
+						// 			color: "orange",
+						// 			weight: 2
+						// 		},
+						// 		onEachFeature: function (feature, layer) {
+						// 			layer.bindPopup("Sensitive Cluster: " + JSON.stringify(feature.properties));
+						// 		}
+						// 	}).addTo(map);
+
+						// 	// Add masked clusters
+						// 	window.maskedClusterLayer = L.geoJSON(maskedClusters.cluster, {
+						// 		style: maskedClusters.style || {
+						// 			color: "purple",
+						// 			weight: 2
+						// 		},
+						// 		onEachFeature: function (feature, layer) {
+						// 			layer.bindPopup("Masked Cluster: " + JSON.stringify(feature.properties));
+						// 		}
+						// 	}).addTo(map);
+
+						// 	// Fit bounds to last added layer (or use all together with a featureGroup)
+						// 	map.fitBounds(window.maskedLayer.getBounds());
+
+						// 	var endTime = new Date();
+						// 	var executionTime = ((endTime - startTime) / 1000);
+						// 	console.log("Map Masking complete. Execution Time: " + executionTime);
+						// 	$(".loading-icon").addClass("hide");
+						// 	$(".button").attr("disabled", false);
+						// 	$(".btn-txt").text("Mask");
+						// }	
+						async function masking() {
+						// 1) show spinner + disable UI
+						$(".loading-icon").removeClass("hide");
+						$(".button").attr("disabled", true);
+						$(".btn-txt").text("Masking...");
+
+						// 2) allow spinner to render
+						await new Promise(r => setTimeout(r, 500));
+
+						const startTime = new Date();
+						console.log("Began Map Masking:", sensitive.data);
+						console.log('xyz is:', window.xyz);
+						// 3) call your existing mask algorithm
+						if (xyz && typeof xyz.displace === "function") {
+							xyz.displace("sensitive", "masked");
+						} else {
+							console.error("xyz.displace not available!");
+							return;
+						}
+							
+						// 4) clear any old layers
+						[sensitiveLayer, maskedLayer, sensitiveClusterLayer, maskedClusterLayer].forEach(l => {
+							if (l) map.removeLayer(l);
+						});
+
+						// 5) draw the original points
+						sensitiveLayer = L.geoJSON(sensitive.data, {
+							pointToLayer: (f, latlng) =>
+							L.circleMarker(latlng, { radius: 5, color: "#0077ff", fillOpacity: 0.6 }),
+							onEachFeature: (f, layer) =>
+							layer.bindPopup("Sensitive: " + JSON.stringify(f.properties))
+						}).addTo(map);
+
+						// 6) draw the masked points
+						maskedLayer = L.geoJSON(masked.data, {
+							pointToLayer: (f, latlng) =>
+							L.circleMarker(latlng, { radius: 5, color: "#00cc44", fillOpacity: 0.6 }),
+							onEachFeature: (f, layer) =>
+							layer.bindPopup("Masked: " + JSON.stringify(f.properties))
+						}).addTo(map);
+
+						// 7) (optional) clusters
+						if (sensitiveClusters.cluster) {
+							sensitiveClusterLayer = L.geoJSON(sensitiveClusters.cluster, {
+							style: sensitiveClusters.style
+							}).addTo(map);
+						}
+						if (maskedClusters.cluster) {
+							maskedClusterLayer = L.geoJSON(maskedClusters.cluster, {
+							style: maskedClusters.style
+							}).addTo(map);
+						}
+
+						// 8) zoom to masked layer
+						if (maskedLayer.getBounds().isValid()) {
+							map.fitBounds(maskedLayer.getBounds());
+						}
+
+						// 9) hide spinner + re-enable UI
+						$(".loading-icon").addClass("hide");
+						$(".button").attr("disabled", false);
+						$(".btn-txt").text("Mask");
+
+						console.log(
+							"Map Masking complete in",
+							((new Date() - startTime) / 1000).toFixed(2),
+							"s"
+						);
+						}
+												
+							$("#mask").click(function(){
+								$(".loading-icon").removeClass("hide");
+          						$(".button").attr("disabled", true);
+								$(".btn-txt").text("Masking...");								
+								masking();
+								document.getElementById("thirdnextaction-button").disabled = false;	
+								document.getElementById("downloadMasked").disabled = false;	
+								document.getElementById("clear").disabled = false;						
+							});
+							$("#clear").click(function(){
+								location.reload()}
+							);							
+							$("#downloadEncrypted").on("click", function () {																				
+								var valid = false,
+								$options = $('.tabcontent2 input[name=vol_safeguard]'),
+								$message = $('.tabcontent2 span.msg');
+
+								$options.each(function (index) {
+									var checked = $(this).prop('checked');
+									if (checked) {
+										valid = true;
+										return false; 
+									}
+								});
+								if (!valid) {				
+									$message.text('    Please choose one option');
+									return;  
+								}
+								else{ 
+									$message1 = $('.tabcontent2 span');		
+									$message1.text('');
+								}
+								$message0 = $('.tabcontent1 span.warning-text');
+    							if (global_hash_generated == false){
+									$message0.text('    Please generate passphrase');		
+									return;
+								}
+								$(".loading-icon").removeClass("hide");
+          						$(".button").attr("disabled", true);
+								$(".btn-txt-enc").text("Encrypting...");									
+								console.log("Multi Level encryption: Started ");
+								var startTimeENC = new Date();
+								console.log("Map Encryption: ");
+								console.log("minDistInput: " + document.getElementById("minDistInput").value); 		
+								console.log("maxDistInput: " + document.getElementById("maxDistInput").value);		
+
+								var mapfilename = "filename", zip_file_content = '';
+								multiLevelEncrypt(startTimeENC);
+
+								document.getElementById("fourthnextaction-button").disabled = false;	
+							});							
+							$("#encryptedInput").change(function(){
+								console.log("Show zipped File Contents");
+								showZippedFileContents("encryptedInput")}
+							);
+							$('#mintButton').click(function(){
+								$(".loading-icon", this).removeClass("hide");
+								$(".button").attr("disabled", true);
+								$(".btn-txt-nota").text("Notarising...");
+								minting()}
+							);
+							$("#print-btn").click(function(){									
+								console.log("Printing receipt");
+								saveReceipt()
+							});
+							// var map = L.map('map').setView([0, 0], 2);
+							// L.tileLayer('tiles/{z}/{x}/{y}.png', {
+							// 	maxZoom: 19,
+							// 	attribution: 'Map data'
+							// }).addTo(map);
+							// L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+							// attribution: ''
+							// }).addTo(map);
+						</script>
+						
+						<script>
+							// --- Load External Libraries Dynamically ---
+							// const leafletScript = document.createElement('script');
+							// leafletScript.src = 'https://unpkg.com/leaflet@1.9.3/dist/leaflet.js';
+							// document.body.appendChild(leafletScript);
+						
+							// const leafletCSS = document.createElement('link');
+							// leafletCSS.rel = 'stylesheet';
+							// leafletCSS.href = 'https://unpkg.com/leaflet@1.9.3/dist/leaflet.css';
+							// document.head.appendChild(leafletCSS);
+						
+							// const markerClusterScript = document.createElement('script');
+							// markerClusterScript.src = 'https://unpkg.com/leaflet.markercluster/dist/leaflet.markercluster.js';
+							// document.body.appendChild(markerClusterScript);
+						
+							// const markerClusterCSS = document.createElement('link');
+							// markerClusterCSS.rel = 'stylesheet';
+							// markerClusterCSS.href = 'https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.css';
+							// document.head.appendChild(markerClusterCSS);
+						
+							// const markerClusterDefaultCSS = document.createElement('link');
+							// markerClusterDefaultCSS.rel = 'stylesheet';
+							// markerClusterDefaultCSS.href = 'https://unpkg.com/leaflet.markercluster/dist/MarkerCluster.Default.css';
+							// document.head.appendChild(markerClusterDefaultCSS);
+						
+							// const shpScript = document.createElement('script');
+							// shpScript.src = 'https://unpkg.com/shpjs@latest/dist/shp.min.js';
+							// document.body.appendChild(shpScript);
+						
+							// --- Initialize the Map after Leaflet loads ---
+							// let map;
+							// leafletScript.onload = function () {
+							// 	map = L.map('map', { attributionControl: false }).setView([20, 0], 2);
+						
+							// 	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+							// 		maxZoom: 19,
+							// 		attribution: '© OpenStreetMap contributors'
+							// 	}).addTo(map);
+						
+							// 	window.map = map; // Optional: Make map accessible globally
+							// };
+						</script>
+						<!-- <script>
+							const map = L.map('map', { attributionControl: false }).setView([20, 0], 2);
+							L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+							  maxZoom: 19,
+							  attribution: '© OpenStreetMap contributors'
+							}).addTo(map);
+						  
+							// Make accessible to other code
+							window.map = map;
+						  </script> -->
+						  <script>
+							// 1) initialize map
+							const map = L.map('map', {
+							  center: [20, 0],
+							  zoom: 2,
+							  maxZoom: 19,
+							  attributionControl: false
+							});
+						  
+							// 2) blank‐canvas background instead of real tiles
+							map.createPane('background');
+							map.getPane('background').style.zIndex = 200;
+							map.getPane('background').style.background = '#e0e0e0';
+							new L.GridLayer({
+							  pane: 'background',
+							  drawTile: function (coords, done) {
+								const tile = document.createElement('canvas');
+								done(null, tile);
+								return tile;
+							  }
+							}).addTo(map);
+							window.map = map;
+						  </script>
+					</article>
+					<script id="sensitiveTag"></script>
+					<script id="boundaryTag"></script>
+				</div>
+			</div>			
+		</div>
+	</div>
+</section>
+<footer class="footer">
+	<div class="container">
+		<div class="row">
+			<div class="col-md-12">
+				<div class="footer-manu">
+					<ul>
+						<li><a href="contact.html">Contact us</a></li>
+						<li><a href="faq.html">FAQ</a></li>
+					</ul>
+				</div>
+				<p class="copyright mb-0">Copyright <script>document.write(new Date().getFullYear())</script> &copy;. All rights reserved.</p>
+			</div>
+		</div>
+	</div>
+</footer>
+<div id="scroll-to-top" class="scroll-to-top">
+	<span class="icon ion-ios-arrow-up"></span>
+</div>
+		<script src="assets/js/jquery.scrollex.min.js"></script>
+		<script src="assets/js/jquery.scrolly.min.js"></script>
+		<script src="assets/js/browser.min.js"></script>
+		<script src="assets/js/breakpoints.min.js"></script>
+		<script src="assets/js/util.js"></script>
+		<script src="assets/js/main.js"></script>
+		<script src="assets/js/main2.js"></script> 		
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.11.0/umd/popper.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/js/bootstrap.min.js'></script>  
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.3/jquery.easing.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/12.1.2/js/intlTelInput.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js'></script>
+		<script src='https://cdnjs.cloudflare.com/ajax/libs/jquery-nice-select/1.1.0/js/jquery.nice-select.min.js'></script>
+		<script src="assets/js/multistep.js"></script>
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.1.3/css/bootstrap.min.css"> 
+		<script src="assets/js/blockchain_minting.js"></script>
+		<!-- <script>
+			// Dynamically load marker cluster
+			const markerClusterScript = document.createElement('script');
+			markerClusterScript.src = "assets/js/markercluster.js";
+			document.body.appendChild(markerClusterScript);
+		  
+			markerClusterScript.onload = function () {
+			  console.log("MarkerCluster loaded ✅");
+		  
+			  document.getElementById('displayMap').addEventListener('click', function () {
+				// Initialize the map if not already
+				if (!window.map) {
+				  window.map = L.map('map').setView([0, 0], 2);
+				  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+					attribution: '&copy; OpenStreetMap contributors'
+				  }).addTo(map);
+				}
+		  
+				const markers = L.markerClusterGroup();
+		  
+				sensitive.data.features.forEach(feature => {
+				  const coords = feature.geometry?.coordinates;
+				  if (feature.geometry?.type === "Point" && coords && coords.length >= 2) {
+					const lat = coords[1], lng = coords[0];
+					if (!isNaN(lat) && !isNaN(lng)) {
+					  const marker = L.marker([lat, lng]);
+					  markers.addLayer(marker);
+					}
+				  }
+				});
+		  
+				map.addLayer(markers);
+			  });
+			};
+		  </script> -->
+		  <script>
+			// $(document).ready(function() {
+			//   $("#firstnextaction-button").click(function() {
+			// 	console.log("Clicked Continue to Obfuscation");
+			
+			// 	setTimeout(function() {
+			// 	  $("#map").fadeIn("slow");
+			// 	  map.invalidateSize();
+			// 	}, 500); // wait 0.5 seconds after step change
+			//   });
+			// });
+			// $(document).ready(function () {
+			// $(".next, .previous").click(function () {
+			// 	setTimeout(() => {
+			// 	if (window.map) {
+			// 		$("#map").fadeIn("slow");  // ensure it's visible
+			// 		map.invalidateSize();      // fix Leaflet rendering
+			// 	}
+			// 	}, 300); // wait for fieldset animation
+			// });
+			// });
+			$(document).ready(function () {
+			$(".next, .previous").click(function () {
+				setTimeout(() => {
+				if (window.map) {
+					$("#map").fadeIn("slow");
+					map.invalidateSize();
+
+					// ✅ Clear all non-tile layers on every step transition
+					map.eachLayer(function (layer) {
+					if (!(layer instanceof L.TileLayer)) {
+						map.removeLayer(layer);
+					}
+					});
+				}
+				}, 300);
+			});
+			});
+			</script>
+			
+			
+    </body>
+</html>
